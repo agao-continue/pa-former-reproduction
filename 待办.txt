@@ -1,0 +1,29 @@
+第 1 条：进入项目目录
+
+cd c:\Users\Agao\Desktop\PA-Former\PA-Former
+
+第 2 条：启动 GZ 正式训练（300 轮，数据：../GZ/GZ/，权重：epochs/GZ/paformer/，每 5 轮指标备份到 runs/）
+
+..\.venv\Scripts\python.exe train.py
+（训练会跑很久，等它完全跑完再做后面步骤。train_options.py 已默认 GZ 路径。）
+
+第 3 条：在测试集上预测
+
+..\.venv\Scripts\python.exe predict.py --model_dir epochs/GZ/paformer/netCD_best_at_epoch_300.pth --hr1_dir ../GZ/GZ/test/A --lr2_dir ../GZ/GZ/test/B --label_dir ../GZ/GZ/test/label --save_cd results/GZ/paformer
+
+第 4 条：生成每张图的指标 CSV
+
+..\.venv\Scripts\python.exe scripts/compute_per_image_metrics.py --pred_dir results/GZ/paformer --data_root ../GZ/GZ
+
+第 5 条：随机画 10 张四列对比图（可选）
+
+..\.venv\Scripts\python.exe scripts/plot_compare.py --data_root ../GZ/GZ --save_dir results/GZ/paformer --random 10
+
+第 6 条：把本次 GZ 实验归档到 runs
+
+..\.venv\Scripts\python.exe scripts/archive_run.py --name GZ_paformer --dataset GZ --model_dir epochs/GZ/paformer --result_dir results/GZ/paformer --best_epoch 300
+
+先执行第 1 条，再执行第 2 条；第 2 条跑完后，再依次执行第 3、4、5、6 条。
+
+--- 其他数据集（BCDD/CLCD）可改用命令行覆盖路径，例如 BCDD：
+--hr1_train ../BCDD/BCDD/train/A --hr2_train ../BCDD/BCDD/train/B --lab_train ../BCDD/BCDD/train/label --hr1_val ../BCDD/BCDD/val/A --hr2_val ../BCDD/BCDD/val/B --lab_val ../BCDD/BCDD/val/label --model_dir epochs/BCDD/paformer/
